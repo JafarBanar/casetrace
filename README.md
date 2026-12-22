@@ -2,6 +2,8 @@
 
 CaseTrace is a read-only, self-correcting DFIR agent for the FIND EVIL! hackathon. It investigates Windows evidence through typed tools instead of free-form shell access, preserves raw outputs, and links every final claim back to collected artifacts.
 
+The planning, synthesis and verification steps are deterministic rules in `findevil/reasoning.py` and `findevil/verification.py`. No language model is called, and `--model-backend` currently always selects the local rules.
+
 ## Quick Links
 - Demo video: https://youtu.be/4jvu_qK-r5Y
 - Architecture diagram: [PNG](./docs/architecture_diagram.png), [PDF](./docs/architecture_diagram.pdf)
@@ -19,12 +21,12 @@ CaseTrace is a read-only, self-correcting DFIR agent for the FIND EVIL! hackatho
 - A sample Windows persistence case is included under [sample_cases/windows_persistence_case](./sample_cases/windows_persistence_case).
 - A no-Windows raw NTFS image demo is included under [cases/realistic-windows-image](./cases/realistic-windows-image).
 - A public native-Windows validation case wrapper is included under [cases/cfreds-data-leakage-pc](./cases/cfreds-data-leakage-pc).
-- The validated no-Windows demo run retained 4 findings, blocked 1 unsupported claim, and is summarized in [docs/NTFS_IMAGE_VALIDATION.md](./docs/NTFS_IMAGE_VALIDATION.md).
-- A public NIST CFReDS validation run is documented in [docs/CFREDS_DATA_LEAKAGE_VALIDATION.md](./docs/CFREDS_DATA_LEAKAGE_VALIDATION.md).
+- The validated no-Windows demo run retained 4 findings, blocked 1 unsupported claim (a deliberately speculative credential-theft claim generated to test the verifier), and is summarized in [docs/NTFS_IMAGE_VALIDATION.md](./docs/NTFS_IMAGE_VALIDATION.md).
+- On the public NIST CFReDS Data Leakage image, all tools ran but no findings were retained: the collectors do not yet cover the main artifacts in that case. See [docs/CFREDS_DATA_LEAKAGE_VALIDATION.md](./docs/CFREDS_DATA_LEAKAGE_VALIDATION.md).
 - Every tool returns structured JSON and writes raw artifacts, `events.jsonl`, `tool_calls.jsonl`, `findings.json`, `run_metadata.json`, and `report.md`.
 
 ## Quick Start
-Fastest local path: run the included fixture case.
+Fastest local path: run the included fixture case. Its `image.E01` is a placeholder; the fixture backend reads the JSON files in `artifacts/`.
 
 ```bash
 python3 -m findevil analyze \
@@ -65,20 +67,9 @@ The validated demo output is summarized in [docs/NTFS_IMAGE_VALIDATION.md](./doc
 - Verification blocks unsupported claims and downgrades weakly supported findings.
 - Self-correction only expands collection when corroboration is missing or a tool failed.
 
-More detail lives in [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), with upload-ready diagram assets in [PNG](./docs/architecture_diagram.png) and [PDF](./docs/architecture_diagram.pdf).
-
-Submission support docs:
-- [Dataset documentation](./docs/DATASETS.md)
-- [Accuracy report draft](./docs/ACCURACY_REPORT.md)
-- [Public Windows validation notes](./docs/CFREDS_DATA_LEAKAGE_VALIDATION.md)
-- [Execution logs](./docs/EXECUTION_LOGS.md)
-- [Devpost submission copy](./docs/DEVPOST_SUBMISSION.md)
-- [Architecture diagram (PNG)](./docs/architecture_diagram.png)
-- [Architecture diagram (PDF)](./docs/architecture_diagram.pdf)
+More detail:
+- [Architecture notes](./docs/ARCHITECTURE.md), with the diagram in [PNG](./docs/architecture_diagram.png) and [PDF](./docs/architecture_diagram.pdf)
 - [Artifact-tree validation](./docs/ARTIFACT_TREE_VALIDATION.md)
-- [Generated NTFS image validation](./docs/NTFS_IMAGE_VALIDATION.md)
-- [Demo video script](./docs/DEMO_VIDEO_SCRIPT.md)
-- [Devpost story draft](./docs/DEVPOST_DRAFT.md)
 
 ## No-Windows Image Demo
 If you do not have Windows, use the SIFT VM to generate a raw NTFS image from the controlled artifacts:
@@ -94,17 +85,17 @@ rsync -a -e "ssh -p 2222 -i vm_assets/ssh/sift_vm_ed25519" \
 bash cases/realistic-windows-image/run_analysis.sh
 ```
 
-The validated local run is `runs/realistic-windows-image`.
+The validated local run wrote to `runs/realistic-windows-image` (run outputs are not committed).
 
 ## Public Ground-Truth Validation
-Use the public NIST CFReDS Windows image wrapper when you want a native-Windows honesty check instead of the synthetic demo path:
+Use the public NIST CFReDS Windows image wrapper to check against a native Windows image with a published answer key instead of the synthetic demo:
 
 ```bash
 bash scripts/download_cfreds_data_leakage_case.sh
 bash cases/cfreds-data-leakage-pc/run_analysis.sh
 ```
 
-The current public validation notes live in [docs/CFREDS_DATA_LEAKAGE_VALIDATION.md](./docs/CFREDS_DATA_LEAKAGE_VALIDATION.md). The latest run is `runs/cfreds-data-leakage-pc-v3`.
+The current public validation notes live in [docs/CFREDS_DATA_LEAKAGE_VALIDATION.md](./docs/CFREDS_DATA_LEAKAGE_VALIDATION.md). The latest run, `runs/cfreds-data-leakage-pc-v3` (not committed), is described there.
 
 Render the local draft demo video:
 
